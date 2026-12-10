@@ -42,6 +42,6 @@ function sim_gif!(sim;duration=1,step=0.1,verbose=true,R=inside(sim.flow.p),
         flood(sim.flow.σ[R]|>Array; kv...)
         plotbody && body_plot!(sim)
         verbose && println("tU/L=",round(tᵢ,digits=4),
-                           ", Δt=",round(sim.flow.Δt[end],digits=3))
+                           ", Δt=",round(sim.clock.Δt,digits=3))
     end
 end
