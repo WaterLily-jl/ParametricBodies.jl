@@ -42,7 +42,7 @@ pforce,vforce,pmom = [],[],[]
     # push!(pmom,pressure_moment(SA_F32[2sim.L,3sim.L],sim)) # should be zero-ish
 
     # print time step
-    println("tU/L=",round(tᵢ,digits=4),", Δt=",round(sim.flow.Δt[end],digits=3))
+    println("tU/L=",round(tᵢ,digits=4),", Δt=",round(sim.clock.Δt,digits=3))
 end
 # plot(range(t₀,t₀+duration;step=tstep),2pforce/sim.L,label="pressure",xlabel="tU/L",ylabel="force")
 # plot!(range(t₀,t₀+duration;step=tstep),2vforce/sim.L,label="viscous")

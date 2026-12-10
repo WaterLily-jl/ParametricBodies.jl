@@ -42,7 +42,7 @@ t₀ = sim_time(sim); duration = 60; tstep = 0.1
     sim_step!(sim,tᵢ,remeasure=true)
 
     # info and save
-    println("tU/L=",round(tᵢ,digits=4),", Δt=",round(sim.flow.Δt[end],digits=3))
+    println("tU/L=",round(tᵢ,digits=4),", Δt=",round(sim.clock.Δt,digits=3))
     write!(writer,sim);
 end
 close(writer)

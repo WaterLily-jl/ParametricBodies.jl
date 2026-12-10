@@ -31,20 +31,20 @@ Tp = eltype(sim.flow.p)
 for tᵢ in range(t₀,t₀+duration;step=tstep)
 
     # update until time tᵢ in the background
-    t = sum(sim.flow.Δt[1:end-1])
+    t = sim.clock.t
     while t < tᵢ*sim.L/sim.U
         # make it move around
         δx = SA{Tp}[-1   0   1
                     0.5 0.25 0
                     0 0.2sin(2π*t/sim.L) 0.5sin(2π*t/sim.L)]*sim.L .+ SA{Tp}[2sim.L,2sim.L,sim.L]
-        sim.body = update!(sim.body,δx,sim.flow.Δt[end])
+        sim.body = update!(sim.body,δx,sim.clock.Δt)
         # update
         sim_step!(sim;remeasure=true)
-        t += sim.flow.Δt[end]
+        t = sim.clock.t
     end
 
     # print time step
     write!(wr, sim)
-    println("tU/L=",round(tᵢ,digits=4),", Δt=",round(sim.flow.Δt[end],digits=3))
+    println("tU/L=",round(tᵢ,digits=4),", Δt=",round(sim.clock.Δt,digits=3))
 end
 close(wr)
