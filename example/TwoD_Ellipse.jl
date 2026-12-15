@@ -32,7 +32,7 @@ p,ν = [],[]
     push!(ν,WaterLily.viscous_force(sim)[1])
 
     # print time step
-    println("tU/L=",round(tᵢ,digits=4),", Δt=",round(sim.flow.Δt[end],digits=3))
+    println("tU/L=",round(tᵢ,digits=4),", Δt=",round(sim.clock.Δt,digits=3))
 end
 plot(p,label="Pressure force")
 plot!(ν,label="Viscous force")

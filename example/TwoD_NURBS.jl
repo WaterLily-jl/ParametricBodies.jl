@@ -27,15 +27,15 @@ t₀,duration,tstep = sim_time(sim),10,0.1;
 @gif for tᵢ in range(t₀,t₀+duration;step=tstep)
 
     # update until time tᵢ in the background
-    t = sum(sim.flow.Δt[1:end-1])
+    t = sim.clock.t
     while t < tᵢ*sim.L/sim.U
         # random update
         new_pnts = (SA[-1     0   1
                         0.5 0.25+0.5*sin(π/4*t/sim.L) 0] .+ [2,3])*sim.L
-        sim.body = update!(sim.body,new_pnts,sim.flow.Δt[end])
+        sim.body = update!(sim.body,new_pnts,sim.clock.Δt)
         measure!(sim,t)
-        mom_step!(sim.flow,sim.pois) # evolve Flow
-        t += sim.flow.Δt[end]
+        sim_step!(sim;remeasure=false) # evolve Flow
+        t = sim.clock.t
     end
 
     # flood plot
@@ -46,5 +46,5 @@ t₀,duration,tstep = sim_time(sim),10,0.1;
     plot!(sim.body.curve;shift=(0.5,0.5),add_cp=true)
 
     # print time step
-    println("tU/L=",round(tᵢ,digits=4),", Δt=",round(sim.flow.Δt[end],digits=3))
+    println("tU/L=",round(tᵢ,digits=4),", Δt=",round(sim.clock.Δt,digits=3))
 end
