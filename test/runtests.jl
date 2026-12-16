@@ -205,6 +205,7 @@ end
     locate = NurbsLocator(circle)
     @test locate.C¹end # closed & smooth
     @test locate([5,5],0) ≈ 1/8
+    @test ParametricBodies.Adapt.adapt(Array,locate)([5,5],0) ≈ 1/8 # a NurbsLocator is a Function, so it needs its own adapt_structure
     body = ParametricBody(circle,locate)
     @test [measure(body,SA[5,5],0)...]≈[5√2-5,[√2/2,√2/2],[0,0]] rtol=1e-6
 

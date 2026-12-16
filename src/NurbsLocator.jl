@@ -19,6 +19,7 @@ function NurbsLocator(curve::NurbsCurve{N,d}) where {N,d}
     uguide = guide_parameters(curve.knots,size(curve.pnts,2),Val(d))
     NurbsLocator(curve,hcat(curve.(uguide)...),uguide,C¹end,refine(curve,(low,high),C¹end))
 end
+Adapt.adapt_structure(to, l::NurbsLocator) = NurbsLocator(adapt(to,l.curve),adapt(to,l.guide),adapt(to,l.uguide),l.C¹end,adapt(to,l.refine))
 
 # Greville abscissae and their midpoints
 function guide_parameters(knots,n,::Val{d}) where d
