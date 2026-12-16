@@ -38,7 +38,7 @@ pforce,vforce,pmom = [],[],[]
 
     # compute and store force
     push!(pforce,WaterLily.pressure_force(sim)[1])
-    push!(vforce,WaterLily.viscous_force(sim)[1])
+    push!(vforce,WaterLily.total_force(sim)[1]-pforce[end])
     # push!(pmom,pressure_moment(SA_F32[2sim.L,3sim.L],sim)) # should be zero-ish
 
     # print time step

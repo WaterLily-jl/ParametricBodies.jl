@@ -29,7 +29,7 @@ p,ν = [],[]
     plot_vorticity(sim.flow.σ, limit=10)
     plot!(sim.body,WaterLily.time(sim))
     push!(p,WaterLily.pressure_force(sim)[1])
-    push!(ν,WaterLily.viscous_force(sim)[1])
+    push!(ν,WaterLily.total_force(sim)[1]-p[end])
 
     # print time step
     println("tU/L=",round(tᵢ,digits=4),", Δt=",round(sim.clock.Δt,digits=3))
