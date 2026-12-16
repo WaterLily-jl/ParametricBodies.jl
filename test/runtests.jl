@@ -337,7 +337,7 @@ using WaterLily
                 I = CartesianIndex(5,5)
                 @test d[I]≈√sum(abs2,WaterLily.loc(0,I) .- dc)-5 atol=1e-6
                 @test all(WaterLily.pressure_force(sim) .≈ 0)
-                @test all(WaterLily.viscous_force(sim) .≈ 0)
+                @test all(WaterLily.total_force(sim) .≈ 0)
             end
         end
     end
