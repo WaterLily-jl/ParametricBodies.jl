@@ -7,7 +7,7 @@ using Plots
 function dynamicSpline(;L=2^4,Re=250,U =1,ϵ=0.5,mem=Array)
     # define a flat plat at and angle of attack
     cps = SA[-1   0   1
-             0.5 0.25 0]*L .+ [2L,3L]
+             0.5 0.25 0]*L .+ SA[2L,3L]
 
     # needed if control points are moved
     weights,knots = SA[1.,1.,1.],SA[0,0,0,1,1,1.]
@@ -31,7 +31,7 @@ t₀,duration,tstep = sim_time(sim),10,0.1;
     while t < tᵢ*sim.L/sim.U
         # random update
         new_pnts = (SA[-1     0   1
-                        0.5 0.25+0.5*sin(π/4*t/sim.L) 0] .+ [2,3])*sim.L
+                        0.5 0.25+0.5*sin(π/4*t/sim.L) 0] .+ SA[2,3])*sim.L
         sim.body = update!(sim.body,new_pnts,sim.clock.Δt)
         measure!(sim,t)
         sim_step!(sim;remeasure=false) # evolve Flow
