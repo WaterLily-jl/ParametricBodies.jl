@@ -10,7 +10,7 @@ abstract type AbstractParametricBody <: AbstractBody end
 Determine the geometric properties of the body at time `t` closest to
 point `x`. Both `dot(curve)` and `dot(map)` contribute to `V` if defined.
 """
-function measure(body::AbstractParametricBody,x,t;fastd²=Inf)
+@inline function measure(body::AbstractParametricBody,x,t;fastd²=Inf)
     # curve props and velocity in ξ-frame
     d,n,dotS = curve_props(body,x,t;fastd²)
     d^2 > fastd² && return d,zero(x),zero(x)
@@ -26,7 +26,7 @@ end
 Signed distance from `x` to closest point on `body.curve` at time `t`. Sign depends on the
 winding direction of the parametric curve.
 """
-sdf(body::AbstractParametricBody,x,t;fastd²=0) = curve_props(body,x,t;fastd²)[1]
+@inline sdf(body::AbstractParametricBody,x,t;fastd²=0) = curve_props(body,x,t;fastd²)[1]
 
 """
     ParametricBody{T::Real}(curve,locate) <: AbstractBody
@@ -74,7 +74,7 @@ ParametricBody(curve,locate;dotS=get_dotS(curve),thk=(u)->0f0,boundary=true,map=
                scale=get_scale(map,x₀),T=Float32,kwargs...) = ParametricBody(curve,dotS,locate,map,T(scale),make_func(thk),boundary)
 make_func(a::Function) = (s)->a(s)/2
 make_func(a::Number) = (s)->a/2
-function curve_props(body::ParametricBody,x,t;fastd²=Inf)
+@inline function curve_props(body::ParametricBody,x,t;fastd²=Inf)
     # Map x to ξ, locate nearest u (quickly if applicable), and get vector
     ξ = body.map(x,t)
     u = applicable(body.locate,ξ,t;fastd²) ? body.locate(ξ,t,fastd²=fastd²/body.scale^2) : body.locate(ξ,t)
@@ -96,7 +96,7 @@ function curve_props(body::ParametricBody,x,t;fastd²=Inf)
     # Get scaled & thinkess adjusted distance and dot(S)
     return (body.scale*p'*n-body.half_thk(u),n,body.dotS(u,t))
 end
-notC¹(::Function,u) = false; C¹(f,u) = !notC¹(f,u)
+notC¹(::Function,u) = false; @inline C¹(f,u) = !notC¹(f,u)
 
 hat(p) = p/√(eps(eltype(p))+p'*p)
 tangent(curve,u,t) = derivative(u->curve(u,t),u)
