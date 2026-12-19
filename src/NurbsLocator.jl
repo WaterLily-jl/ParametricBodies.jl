@@ -5,21 +5,20 @@ NURBS-specific locator function. Finds an initial guess on a guide polyline thro
 on the curve, and then refines. Unlike `HashedLocator` this locator doesn't need to be
 initialized.
 """
-struct NurbsLocator{C<:NurbsCurve,G,U,F<:Function} <: AbstractLocator
+struct NurbsLocator{C<:NurbsCurve,G,U} <: AbstractLocator
     curve::C
     guide::G  # points on the curve
     uguide::U # their parameters
     C¹end::Bool
-    refine::F
 end
 
 function NurbsLocator(curve::NurbsCurve{N,d}) where {N,d}
     low,high = first(curve.knots),last(curve.knots)
     C¹end = curve(low)≈curve(high) && tangent(curve,low,0)≈tangent(curve,high,0) # closed C¹ curve?
     uguide = guide_parameters(curve.knots,size(curve.pnts,2),Val(d))
-    NurbsLocator(curve,hcat(curve.(uguide)...),uguide,C¹end,refine(curve,(low,high),C¹end))
+    NurbsLocator(curve,hcat(curve.(uguide)...),uguide,C¹end)
 end
-Adapt.adapt_structure(to, l::NurbsLocator) = NurbsLocator(adapt(to,l.curve),adapt(to,l.guide),adapt(to,l.uguide),l.C¹end,adapt(to,l.refine))
+Adapt.adapt_structure(to, l::NurbsLocator) = NurbsLocator(adapt(to,l.curve),adapt(to,l.guide),adapt(to,l.uguide),l.C¹end)
 
 # Greville abscissae and their midpoints
 function guide_parameters(knots,n,::Val{d}) where d
@@ -55,7 +54,7 @@ Estimate the parameter value `u⁺ = argmin_u (x-l.curve(u))²` for a NURBS in t
     segs = SVector(ntuple(i->segment(G,uG,x,i),Val(length(uG)-1)))
     u,_ = reduce((a,b)->b[2]<a[2] ? b : a,segs;init=(uG[1],sum(abs2,x-G[:,1]))) # zero-length segments give NaN, never chosen
     # Return if degree=1, otherwise refine
-    degree == 1 ? u : l.refine(u,x,t;fastd²)
+    degree == 1 ? u : refine(l.curve,(first(l.curve.knots),last(l.curve.knots)),l.C¹end)(u,x,t;fastd²)
 end
 # (u,d²) of the closest point on guide segment `i`
 @inline function segment(G,uG,x,i)

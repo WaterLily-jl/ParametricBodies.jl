@@ -17,12 +17,10 @@ gradient descent if `d²′′<0`. The resulting minimizer respects `u⁺ ∈ li
     - `stpmd=stpmx/10`: Step size below which `d² ≥ fastd²` will exit the loop
 """
 function refine(curve,lims,closed)::Function
-    @inline align(u,x,t) = (curve(u,t)-x)'*tangent(curve,u,t)
-    @inline dalign(u,x,t) = derivative(u->align(u,x,t),u)
     return @inline function(u::T,x,t;fastd²=Inf,itmx=10,stpmx=(lims[2]-lims[1])/20,stpmn=stpmx/100,stpmd=stpmx/10) where T
         d² = sum(abs2, curve(u,t)-x)
         for _ in 1:itmx
-            u₀,a,da = u,align(u,x,t),dalign(u,x,t)
+            u₀,a,da = u,d²′(curve,u,x,t),d²″(curve,u,x,t)
             step = da < eps(T) ? -copysign(stpmx,a) : -clamp(a/da,-stpmx,stpmx)
             u_new = closed ? mymod(u+step,lims...) : clamp(u+step,lims...)
             d²_new = sum(abs2, curve(u_new,t)-x)
@@ -33,4 +31,7 @@ function refine(curve,lims,closed)::Function
         end; u
     end
 end
+# top-level, so the closure above holds `curve` once
+@inline d²′(curve,u,x,t) = (curve(u,t)-x)'*tangent(curve,u,t)
+@inline d²″(curve,u,x,t) = derivative(u->d²′(curve,u,x,t),u)
 @inline mymod(x,low,high) = low+mod(x-low,high-low)

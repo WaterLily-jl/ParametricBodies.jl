@@ -51,6 +51,8 @@ Evaluate the NURBS curve
     l.pnts*w/sum(w)
 end
 @inline basis(knots,u,k,::Val{d}) where d = knots[k]≤u && (knots[k+d+1]≥u || knots[k+d+1]==1≤u) ? Bd(knots,u,k,Val(d)) : zero(promote_type(typeof(u),eltype(knots)))
+get_dotS(::NurbsCurve{n}) where n = (u,t)->zero(SVector{n,promote_type(typeof(u),typeof(t))}) # independent of t, and doesn't hold a copy of the curve
+
 """
     Bd(knot, u, k, ::Val{d}) where d
 
