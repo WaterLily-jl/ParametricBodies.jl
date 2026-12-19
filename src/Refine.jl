@@ -36,8 +36,9 @@ end
 @inline function curve_derivatives(curve,u::T,t) where T
     D = Dual{_InnerTag}
     c = curve(D(D(u,one(T)),D(one(T),zero(T))),t)
-    map(cᵢ->inner_value(inner_value(cᵢ)),c),map(cᵢ->_ip(inner_value(cᵢ),1),c),map(cᵢ->_ip(_ip(cᵢ,1),1),c)
+    map(cᵢ->_iv(_iv(cᵢ)),c),map(cᵢ->_ip(_iv(cᵢ),1),c),map(cᵢ->_ip(_ip(cᵢ,1),1),c)
 end
-@inline inner_value(y::Dual{_InnerTag}) = value(y)
-@inline inner_value(y) = y
+# value counterpart of WaterLily's `_ip`
+@inline _iv(y::Dual{_InnerTag}) = value(y)
+@inline _iv(y) = y
 @inline mymod(x,low,high) = low+mod(x-low,high-low)
