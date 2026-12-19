@@ -29,13 +29,13 @@ end
 
 update!(l::NurbsLocator,curve,t) = l=NurbsLocator(curve) # just make a new locator
 
-function notC¹(l::NurbsLocator{C},uv) where C<:NurbsCurve{n,d} where {n,d}
+@inline function notC¹(l::NurbsLocator{C},uv) where C<:NurbsCurve{n,d} where {n,d}
     d==1 && return any(uv.≈l.curve.knots) # straight line spline is not C¹ at any knot
     # Assuming we don't have repeated knots, ends are the only remaining potential not C¹ locations
     low,high = first(l.curve.knots),last(l.curve.knots)
     (uv≈low || uv≈high) ? !l.C¹end : false 
 end
-function eachside(l::NurbsLocator,uv,s=√eps(typeof(uv)))
+@inline function eachside(l::NurbsLocator,uv,s=√eps(typeof(uv)))
     low,high = first(l.curve.knots),last(l.curve.knots)
     l.curve.pnts[:,1] ≈ l.curve.pnts[:,end] ? mymod.(uv .+(-s,s),low,high) : clamp.(uv .+(-s,s),low,high)
 end
@@ -49,20 +49,19 @@ Estimate the parameter value `u⁺ = argmin_u (x-l.curve(u))²` for a NURBS in t
    exact if degree==1.
 2. Otherwise `refine` this guess until converged or the square distance ≥ `fastd²`.
 """
-function (l::NurbsLocator{C})(x,t;fastd²=Inf) where C<:NurbsCurve{N,degree} where {N,degree}
-    # Closest parameter on the guide polyline
-    G,uG = l.guide,l.uguide; n = size(G,2)-1
-    b = G[:,1]; u,d² = uG[1],sum(abs2,x-b)
-    for i in 1:n                        # Loop through segments
-        a = b; b = G[:,i+1]                  # segment a-to-b
-        a==b && continue                     # skip zero length segments
-        s = b-a                              # tangent vector
-        p = clamp(((x-a)'*s)/(s'*s),0,1)     # perp distance along s
-        uᵢ,d²ᵢ = uG[i]+p*(uG[i+1]-uG[i]),sum(abs2,x-a-s*p) # segment minimizer
-        d²ᵢ<d² && (u=uᵢ;d²=d²ᵢ)              # update if uᵢ is closests
-    end
+@inline function (l::NurbsLocator{C})(x,t;fastd²=Inf) where C<:NurbsCurve{N,degree} where {N,degree}
+    # Closest parameter on the guide polyline, unrolled over its segments
+    G,uG = l.guide,l.uguide
+    segs = SVector(ntuple(i->segment(G,uG,x,i),Val(length(uG)-1)))
+    u,_ = reduce((a,b)->b[2]<a[2] ? b : a,segs;init=(uG[1],sum(abs2,x-G[:,1]))) # zero-length segments give NaN, never chosen
     # Return if degree=1, otherwise refine
     degree == 1 ? u : l.refine(u,x,t;fastd²)
+end
+# (u,d²) of the closest point on guide segment `i`
+@inline function segment(G,uG,x,i)
+    a,s = G[:,i],G[:,i+1]-G[:,i]
+    p = clamp(((x-a)'*s)/(s'*s),0,1)
+    uG[i]+p*(uG[i+1]-uG[i]),sum(abs2,x-a-s*p)
 end
 """
     ParametricBody(curve::NurbsCurve;kwargs...)
