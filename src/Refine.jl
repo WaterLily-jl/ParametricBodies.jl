@@ -18,20 +18,26 @@ gradient descent if `d²′′<0`. The resulting minimizer respects `u⁺ ∈ li
 """
 function refine(curve,lims,closed)::Function
     return @inline function(u::T,x,t;fastd²=Inf,itmx=10,stpmx=(lims[2]-lims[1])/20,stpmn=stpmx/100,stpmd=stpmx/10) where T
-        d² = sum(abs2, curve(u,t)-x)
         for _ in 1:itmx
-            u₀,a,da = u,d²′(curve,u,x,t),d²″(curve,u,x,t)
+            c,c′,c″ = curve_derivs(curve,u,t)
+            d² = sum(abs2, c-x)
+            u₀,a,da = u,(c-x)'*c′,c′'*c′+(c-x)'*c″
             step = da < eps(T) ? -copysign(stpmx,a) : -clamp(a/da,-stpmx,stpmx)
             u_new = closed ? mymod(u+step,lims...) : clamp(u+step,lims...)
             d²_new = sum(abs2, curve(u_new,t)-x)
             d²_new > d² && break # overshot
-            u, d² = u_new, d²_new
+            u = u_new
             Δ = min(abs(step),abs(u-u₀))
-            (Δ<stpmn || isfinite(fastd²) && Δ<stpmd && d²≥fastd²) && break
+            (Δ<stpmn || isfinite(fastd²) && Δ<stpmd && d²_new≥fastd²) && break
         end; u
     end
 end
-# top-level, so the closure above holds `curve` once
-@inline d²′(curve,u,x,t) = (curve(u,t)-x)'*tangent(curve,u,t)
-@inline d²″(curve,u,x,t) = derivative(u->d²′(curve,u,x,t),u)
+# c, c′ and c″ at `u` from one evaluation of `curve` on a second-order dual
+@inline function curve_derivs(curve,u::T,t) where T
+    D = Dual{_InnerTag}
+    y = curve(D(D(u,one(T)),D(one(T),zero(T))),t)
+    map(yi->_iv(_iv(yi)),y),map(yi->_ip(_iv(yi),1),y),map(yi->_ip(_ip(yi,1),1),y)
+end
+@inline _iv(y::Dual{_InnerTag}) = value(y)
+@inline _iv(y) = y
 @inline mymod(x,low,high) = low+mod(x-low,high-low)
