@@ -1,8 +1,8 @@
 using Plots; gr()
 
 function get_omega!(sim)
-    body(I) = sum(WaterLily.ϕ(i,CartesianIndex(I,i),sim.flow.μ₀) for i ∈ 1:2)/2
-    @inside sim.flow.σ[I] = WaterLily.curl(3,I,sim.flow.u) * body(I) * sim.L / sim.U
+    body(I,μ₀) = sum(WaterLily.ϕ(i,CartesianIndex(I,i),μ₀) for i ∈ 1:2)/2
+    @inside sim.flow.σ[I] = WaterLily.curl(3,I,sim.flow.u) * body(I,sim.flow.μ₀) * sim.L / sim.U
 end
 
 plot_vorticity(ω; limit=maximum(abs,ω)) = Plots.contourf(clamp.(ω|>Array,-limit,limit)',dpi=300,

@@ -7,7 +7,7 @@ function circle(;L=2^6,Re=250,U=1,mem=Array,T=Float32)
 
     # NURBS points, weights and knot vector for a circle
     cps = SA_F32[1 1 0 -1 -1 -1  0  1 1
-                0 1 1  1  0 -1 -1 -1 0]*L/2 .+ [2L,3L]
+                0 1 1  1  0 -1 -1 -1 0]*L/2 .+ SA[2L,3L]
     weights = SA_F32[1.,√2/2,1.,√2/2,1.,√2/2,1.,√2/2,1.]
     knots =   SA_F32[0,0,0,1/4,1/4,1/2,1/2,3/4,3/4,1,1,1]
 
