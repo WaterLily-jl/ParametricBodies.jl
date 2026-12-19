@@ -50,17 +50,17 @@ Estimate the parameter value `u⁺ = argmin_u (x-l.curve(u))²` for a NURBS in t
 """
 @inline function (l::NurbsLocator{C})(x,t;fastd²=Inf) where C<:NurbsCurve{N,degree} where {N,degree}
     # Closest parameter on the guide polyline, unrolled over its segments
-    G,uG = l.guide,l.uguide
-    segs = SVector(ntuple(i->segment(G,uG,x,i),Val(length(uG)-1)))
-    u,_ = reduce((a,b)->b[2]<a[2] ? b : a,segs;init=(uG[1],sum(abs2,x-G[:,1]))) # zero-length segments give NaN, never chosen
+    guide,uguide = l.guide,l.uguide
+    segments = SVector(ntuple(i->segment(guide,uguide,x,i),Val(length(uguide)-1)))
+    u,_ = reduce((a,b)->b[2]<a[2] ? b : a,segments;init=(uguide[1],sum(abs2,x-guide[:,1]))) # zero-length segments give NaN, never chosen
     # Return if degree=1, otherwise refine
     degree == 1 ? u : refine(l.curve,(first(l.curve.knots),last(l.curve.knots)),l.C¹end)(u,x,t;fastd²)
 end
 # (u,d²) of the closest point on guide segment `i`
-@inline function segment(G,uG,x,i)
-    a,s = G[:,i],G[:,i+1]-G[:,i]
-    p = clamp(((x-a)'*s)/(s'*s),0,1)
-    uG[i]+p*(uG[i+1]-uG[i]),sum(abs2,x-a-s*p)
+@inline function segment(guide,uguide,x,i)
+    start,span = guide[:,i],guide[:,i+1]-guide[:,i]
+    frac = clamp(((x-start)'*span)/(span'*span),0,1)
+    uguide[i]+frac*(uguide[i+1]-uguide[i]),sum(abs2,x-start-span*frac)
 end
 """
     ParametricBody(curve::NurbsCurve;kwargs...)

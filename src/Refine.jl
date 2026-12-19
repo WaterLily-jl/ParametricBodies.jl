@@ -19,7 +19,7 @@ gradient descent if `d²′′<0`. The resulting minimizer respects `u⁺ ∈ li
 function refine(curve,lims,closed)::Function
     return @inline function(u::T,x,t;fastd²=Inf,itmx=10,stpmx=(lims[2]-lims[1])/20,stpmn=stpmx/100,stpmd=stpmx/10) where T
         for _ in 1:itmx
-            c,c′,c″ = curve_derivs(curve,u,t)
+            c,c′,c″ = curve_derivatives(curve,u,t)
             d² = sum(abs2, c-x)
             u₀,a,da = u,(c-x)'*c′,c′'*c′+(c-x)'*c″
             step = da < eps(T) ? -copysign(stpmx,a) : -clamp(a/da,-stpmx,stpmx)
@@ -33,11 +33,11 @@ function refine(curve,lims,closed)::Function
     end
 end
 # c, c′ and c″ at `u` from one evaluation of `curve` on a second-order dual
-@inline function curve_derivs(curve,u::T,t) where T
+@inline function curve_derivatives(curve,u::T,t) where T
     D = Dual{_InnerTag}
-    y = curve(D(D(u,one(T)),D(one(T),zero(T))),t)
-    map(yi->_iv(_iv(yi)),y),map(yi->_ip(_iv(yi),1),y),map(yi->_ip(_ip(yi,1),1),y)
+    c = curve(D(D(u,one(T)),D(one(T),zero(T))),t)
+    map(cᵢ->inner_value(inner_value(cᵢ)),c),map(cᵢ->_ip(inner_value(cᵢ),1),c),map(cᵢ->_ip(_ip(cᵢ,1),1),c)
 end
-@inline _iv(y::Dual{_InnerTag}) = value(y)
-@inline _iv(y) = y
+@inline inner_value(y::Dual{_InnerTag}) = value(y)
+@inline inner_value(y) = y
 @inline mymod(x,low,high) = low+mod(x-low,high-low)
