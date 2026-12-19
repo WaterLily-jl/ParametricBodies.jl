@@ -21,8 +21,8 @@ function refine(curve,lims,closed)::Function
         for _ in 1:itmx
             c,c′,c″ = curve_derivatives(curve,u,t)
             d² = sum(abs2, c-x)
-            u₀,a,da = u,(c-x)'*c′,c′'*c′+(c-x)'*c″
-            step = da < eps(T) ? -copysign(stpmx,a) : -clamp(a/da,-stpmx,stpmx)
+            u₀,d²′,d²″ = u,(c-x)'*c′,c′'*c′+(c-x)'*c″
+            step = d²″ < eps(T) ? -copysign(stpmx,d²′) : -clamp(d²′/d²″,-stpmx,stpmx)
             u_new = closed ? mymod(u+step,lims...) : clamp(u+step,lims...)
             d²_new = sum(abs2, curve(u_new,t)-x)
             d²_new > d² && break # overshot
