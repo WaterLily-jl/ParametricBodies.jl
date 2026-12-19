@@ -17,20 +17,28 @@ gradient descent if `d²′′<0`. The resulting minimizer respects `u⁺ ∈ li
     - `stpmd=stpmx/10`: Step size below which `d² ≥ fastd²` will exit the loop
 """
 function refine(curve,lims,closed)::Function
-    @inline align(u,x,t) = (curve(u,t)-x)'*tangent(curve,u,t)
-    @inline dalign(u,x,t) = derivative(u->align(u,x,t),u)
     return @inline function(u::T,x,t;fastd²=Inf,itmx=10,stpmx=(lims[2]-lims[1])/20,stpmn=stpmx/100,stpmd=stpmx/10) where T
-        d² = sum(abs2, curve(u,t)-x)
         for _ in 1:itmx
-            u₀,a,da = u,align(u,x,t),dalign(u,x,t)
-            step = da < eps(T) ? -copysign(stpmx,a) : -clamp(a/da,-stpmx,stpmx)
+            c,c′,c″ = curve_derivatives(curve,u,t)
+            d² = sum(abs2, c-x)
+            u₀,d²′,d²″ = u,(c-x)'*c′,c′'*c′+(c-x)'*c″
+            step = d²″ < eps(T) ? -copysign(stpmx,d²′) : -clamp(d²′/d²″,-stpmx,stpmx)
             u_new = closed ? mymod(u+step,lims...) : clamp(u+step,lims...)
             d²_new = sum(abs2, curve(u_new,t)-x)
             d²_new > d² && break # overshot
-            u, d² = u_new, d²_new
+            u = u_new
             Δ = min(abs(step),abs(u-u₀))
-            (Δ<stpmn || isfinite(fastd²) && Δ<stpmd && d²≥fastd²) && break
+            (Δ<stpmn || isfinite(fastd²) && Δ<stpmd && d²_new≥fastd²) && break
         end; u
     end
 end
+# c, c′ and c″ at `u` from one evaluation of `curve` on a second-order dual
+@inline function curve_derivatives(curve,u::T,t) where T
+    D = Dual{_InnerTag}
+    c = curve(D(D(u,one(T)),D(one(T),zero(T))),t)
+    map(cᵢ->_iv(_iv(cᵢ)),c),map(cᵢ->_ip(_iv(cᵢ),1),c),map(cᵢ->_ip(_ip(cᵢ,1),1),c)
+end
+# value counterpart of WaterLily's `_ip`
+@inline _iv(y::Dual{_InnerTag}) = value(y)
+@inline _iv(y) = y
 @inline mymod(x,low,high) = low+mod(x-low,high-low)

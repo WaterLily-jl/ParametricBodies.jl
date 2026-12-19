@@ -1,7 +1,8 @@
 module ParametricBodies
 
 using StaticArrays
-import WaterLily: AbstractBody,measure,sdf,interp,derivative,jacobian,update!
+import WaterLily: AbstractBody,measure,sdf,interp,derivative,jacobian,update!,_InnerTag,_ip
+import WaterLily.ForwardDiff: Dual,value
 
 abstract type AbstractParametricBody <: AbstractBody end
 """
