@@ -64,7 +64,7 @@ function HashedLocator(curve,lims;t⁰=0,step=1,buffer=2,T=Float32,mem=Array,kwa
     update!(l,curve,t⁰,samples)
 end
 
-notC¹(l::HashedLocator,uv) = any(uv.≈l.lims)
+@inline notC¹(l::HashedLocator,uv) = any(uv.≈l.lims)
 eachside(l::HashedLocator,uv,s=√eps(typeof(uv))) = l.closed ? mymod.(uv .+(-s,s),l.lims...) : clamp.(uv .+(-s,s),l.lims...)
 lims(b::ParametricBody{T,L}) where {T,L<:HashedLocator} = b.locate.lims
 
@@ -98,7 +98,7 @@ Estimate the parameter value `uv⁺ = argmin_uv (X-curve(uv,t))²` in two steps:
 1. Loop-up an initial guess `uv=l.hash(x)`. Return `uv⁺~uv` if `x` is outside the hash domain.
 2. Otherwise `refine` this guess until converged or the square distance ≥ `fastd²`.
 """
-function (l::HashedLocator)(x,t;fastd²=Inf)
+@inline function (l::HashedLocator)(x,t;fastd²=Inf)
     # Map location to hash index and clamp to within domain
     hash_index = (x-l.lower)/l.step .+ 1
     clamped = clamp.(hash_index,1,size(l.hash))
